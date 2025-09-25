@@ -1,60 +1,49 @@
 package com.altiusacademy.model.entity;
 
 import com.altiusacademy.model.enums.UserRole;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name = "users", uniqueConstraints = {
-    @UniqueConstraint(columnNames = "email")
-})
-@EntityListeners(AuditingEntityListener.class)
-public class User {
-    
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@Table(name = "users")
+public class User extends BaseEntity {
 
-    @NotBlank
-    @Size(max = 100)
-    @Email
-    @Column(unique = true)
+    @NotBlank(message = "Email is required")
+    @Email(message = "Invalid email format")
+    @Size(max = 100, message = "Email must not exceed 100 characters")
+    @Column(name = "email", unique = true, nullable = false)
     private String email;
 
-    @NotBlank
-    @Size(max = 255)
-    @JsonIgnore
+    @NotBlank(message = "Password is required")
+    @Size(max = 255, message = "Password must not exceed 255 characters")
+    @Column(name = "password", nullable = false)
     private String password;
 
-    @NotBlank
-    @Size(max = 100)
-    @Column(name = "first_name")
+    @NotBlank(message = "First name is required")
+    @Size(max = 100, message = "First name must not exceed 100 characters")
+    @Column(name = "first_name", nullable = false)
     private String firstName;
 
-    @NotBlank
-    @Size(max = 100)
-    @Column(name = "last_name")
+    @NotBlank(message = "Last name is required")
+    @Size(max = 100, message = "Last name must not exceed 100 characters")
+    @Column(name = "last_name", nullable = false)
     private String lastName;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "role", nullable = false)
     private UserRole role;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "institution_id")
-    private Institution institution;
+    @JoinColumn(name = "school_id")
+    private School school;
 
-    @Size(max = 20)
+    @Size(max = 20, message = "Phone must not exceed 20 characters")
+    @Column(name = "phone")
     private String phone;
 
     @Column(name = "is_active")
@@ -63,40 +52,11 @@ public class User {
     @Column(name = "email_verified")
     private Boolean emailVerified = false;
 
-    @Column(name = "avatar_url")
-    private String avatarUrl;
-
     @OneToMany(mappedBy = "teacher", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnore
-    private Set<Subject> subjects = new HashSet<>();
-
-    @OneToMany(mappedBy = "teacher", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnore
-    private Set<Assignment> assignments = new HashSet<>();
+    private List<Task> createdTasks = new ArrayList<>();
 
     @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnore
-    private Set<Submission> submissions = new HashSet<>();
-
-    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnore
-    private Set<Grade> grades = new HashSet<>();
-
-    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnore
-    private Set<ParentStudentRelation> parentRelations = new HashSet<>();
-
-    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnore
-    private Set<ParentStudentRelation> studentRelations = new HashSet<>();
-
-    @CreatedDate
-    @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt;
-
-    @LastModifiedDate
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
+    private List<Submission> submissions = new ArrayList<>();
 
     // Constructors
     public User() {}
@@ -110,14 +70,6 @@ public class User {
     }
 
     // Getters and Setters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     public String getEmail() {
         return email;
     }
@@ -150,10 +102,6 @@ public class User {
         this.lastName = lastName;
     }
 
-    public String getFullName() {
-        return firstName + " " + lastName;
-    }
-
     public UserRole getRole() {
         return role;
     }
@@ -162,12 +110,12 @@ public class User {
         this.role = role;
     }
 
-    public Institution getInstitution() {
-        return institution;
+    public School getSchool() {
+        return school;
     }
 
-    public void setInstitution(Institution institution) {
-        this.institution = institution;
+    public void setSchool(School school) {
+        this.school = school;
     }
 
     public String getPhone() {
@@ -194,75 +142,23 @@ public class User {
         this.emailVerified = emailVerified;
     }
 
-    public String getAvatarUrl() {
-        return avatarUrl;
+    public List<Task> getCreatedTasks() {
+        return createdTasks;
     }
 
-    public void setAvatarUrl(String avatarUrl) {
-        this.avatarUrl = avatarUrl;
+    public void setCreatedTasks(List<Task> createdTasks) {
+        this.createdTasks = createdTasks;
     }
 
-    public Set<Subject> getSubjects() {
-        return subjects;
-    }
-
-    public void setSubjects(Set<Subject> subjects) {
-        this.subjects = subjects;
-    }
-
-    public Set<Assignment> getAssignments() {
-        return assignments;
-    }
-
-    public void setAssignments(Set<Assignment> assignments) {
-        this.assignments = assignments;
-    }
-
-    public Set<Submission> getSubmissions() {
+    public List<Submission> getSubmissions() {
         return submissions;
     }
 
-    public void setSubmissions(Set<Submission> submissions) {
+    public void setSubmissions(List<Submission> submissions) {
         this.submissions = submissions;
     }
 
-    public Set<Grade> getGrades() {
-        return grades;
-    }
-
-    public void setGrades(Set<Grade> grades) {
-        this.grades = grades;
-    }
-
-    public Set<ParentStudentRelation> getParentRelations() {
-        return parentRelations;
-    }
-
-    public void setParentRelations(Set<ParentStudentRelation> parentRelations) {
-        this.parentRelations = parentRelations;
-    }
-
-    public Set<ParentStudentRelation> getStudentRelations() {
-        return studentRelations;
-    }
-
-    public void setStudentRelations(Set<ParentStudentRelation> studentRelations) {
-        this.studentRelations = studentRelations;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
+    public String getFullName() {
+        return firstName + " " + lastName;
     }
 }

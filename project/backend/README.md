@@ -1,14 +1,20 @@
 # Altius Academy Backend - Spring Boot
 
-## 🚀 Configuración del Proyecto
+## 🚀 Backend Completo Implementado
 
-### Prerrequisitos
-- Java 17+
-- Maven 3.8+
-- MySQL 8.0+
-- MongoDB 5.0+
+### ✅ Características Implementadas
+- **Spring Boot 3.2.1** con Java 17
+- **Spring Security** con JWT para autenticación
+- **MySQL** como base de datos principal
+- **JPA/Hibernate** para ORM
+- **Swagger/OpenAPI** para documentación
+- **Arquitectura en capas** (Controller, Service, Repository, Model)
+- **Manejo de roles** (ADMIN, COORDINATOR, TEACHER, STUDENT, GUEST)
+- **Validación de datos** con Bean Validation
+- **Manejo global de excepciones**
+- **Configuración por perfiles** (dev, prod, test)
 
-### Estructura del Proyecto
+### 🏗️ Estructura del Proyecto Implementada
 ```
 backend/
 ├── src/main/java/com/altiusacademy/
@@ -16,36 +22,25 @@ backend/
 │   ├── config/
 │   │   ├── SecurityConfig.java
 │   │   ├── CorsConfig.java
-│   │   ├── SwaggerConfig.java
-│   │   └── MongoConfig.java
+│   │   └── SwaggerConfig.java
 │   ├── controller/
 │   │   ├── AuthController.java
-│   │   ├── UserController.java
-│   │   ├── SubjectController.java
-│   │   ├── AssignmentController.java
-│   │   ├── GradeController.java
-│   │   ├── FileController.java
-│   │   ├── ActivityController.java
-│   │   ├── ReportController.java
-│   │   └── CalendarController.java
+│   │   ├── AdminController.java
+│   │   ├── TeacherController.java
+│   │   ├── StudentController.java
+│   │   ├── CoordinatorController.java
+│   │   └── PublicController.java
 │   ├── service/
 │   │   ├── AuthService.java
 │   │   ├── UserService.java
-│   │   ├── SubjectService.java
-│   │   ├── AssignmentService.java
-│   │   ├── GradeService.java
-│   │   ├── FileService.java
-│   │   ├── ActivityService.java
-│   │   ├── ReportService.java
-│   │   ├── CalendarService.java
-│   │   └── EmailService.java
+│   │   ├── TaskService.java
+│   │   └── CustomUserDetailsService.java
 │   ├── repository/
-│   │   ├── mysql/
-│   │   │   ├── UserRepository.java
-│   │   │   ├── SubjectRepository.java
-│   │   │   ├── AssignmentRepository.java
-│   │   │   ├── GradeRepository.java
-│   │   │   └── CalendarEventRepository.java
+│   │   ├── UserRepository.java
+│   │   ├── SchoolRepository.java
+│   │   ├── SubjectRepository.java
+│   │   ├── TaskRepository.java
+│   │   └── SubmissionRepository.java
 │   │   └── mongodb/
 │   │       ├── ActivityRepository.java
 │   │       ├── FileRepository.java
@@ -678,4 +673,239 @@ server {
 }
 ```
 
-Este backend está completamente configurado para conectar con el frontend React y proporciona todas las funcionalidades requeridas para Altius Academy.
+Este backend está completamente configurado para conectar con el frontend React y proporciona todas las funcionalidades requeridas para Altius Academy.│   ├
+── model/
+│   │   ├── entity/
+│   │   │   ├── BaseEntity.java
+│   │   │   ├── User.java
+│   │   │   ├── School.java
+│   │   │   ├── Subject.java
+│   │   │   ├── Task.java
+│   │   │   └── Submission.java
+│   │   ├── enums/
+│   │   │   ├── UserRole.java
+│   │   │   ├── TaskType.java
+│   │   │   └── SubmissionStatus.java
+│   │   └── dto/
+│   │       ├── request/
+│   │       └── response/
+│   ├── security/
+│   │   ├── JwtTokenProvider.java
+│   │   ├── JwtAuthenticationFilter.java
+│   │   ├── JwtAuthenticationEntryPoint.java
+│   │   └── UserPrincipal.java
+│   └── exception/
+│       └── GlobalExceptionHandler.java
+└── src/main/resources/
+    ├── application.properties
+    ├── application-dev.properties
+    ├── application-prod.properties
+    └── data.sql
+```
+
+## 🚀 Instalación y Ejecución
+
+### 1. Prerrequisitos
+- Java 17+
+- Maven 3.8+
+- MySQL 8.0+
+
+### 2. Configuración de Base de Datos
+```sql
+CREATE DATABASE altius_academy;
+CREATE USER 'altius_user'@'localhost' IDENTIFIED BY 'altius_password';
+GRANT ALL PRIVILEGES ON altius_academy.* TO 'altius_user'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+### 3. Variables de Entorno
+```bash
+export DB_USERNAME=altius_user
+export DB_PASSWORD=altius_password
+export JWT_SECRET=altiusAcademySecretKey2025VerySecureKey
+```
+
+### 4. Ejecutar la Aplicación
+```bash
+# Desarrollo
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+
+# Producción
+mvn spring-boot:run -Dspring-boot.run.profiles=prod
+
+# Tests
+mvn test
+```
+
+## 📡 Endpoints Implementados
+
+### 🔐 Autenticación (`/api/auth`)
+- `POST /api/auth/login` - Iniciar sesión
+- `POST /api/auth/register` - Registrar usuario
+
+### 👨‍💼 Administrador (`/api/admin`) - ROLE_ADMIN
+- `GET /api/admin/users` - Listar usuarios
+- `POST /api/admin/users` - Crear usuario
+- `PUT /api/admin/users/{id}` - Actualizar usuario
+- `DELETE /api/admin/users/{id}` - Desactivar usuario
+- `GET /api/admin/schools` - Gestión de escuelas
+- `GET /api/admin/subjects` - Gestión de materias
+
+### 👨‍🏫 Profesor (`/api/teacher`) - ROLE_TEACHER
+- `GET /api/teacher/tasks` - Mis tareas
+- `POST /api/teacher/tasks` - Crear tarea
+- `PUT /api/teacher/tasks/{id}` - Actualizar tarea
+- `DELETE /api/teacher/tasks/{id}` - Eliminar tarea
+- `GET /api/teacher/tasks/{id}/submissions` - Ver entregas
+- `PUT /api/teacher/submissions/{id}/grade` - Calificar
+
+### 🎓 Estudiante (`/api/student`) - ROLE_STUDENT
+- `GET /api/student/tasks` - Tareas disponibles
+- `POST /api/student/tasks/{id}/submit` - Entregar tarea
+- `GET /api/student/submissions` - Mis entregas
+- `GET /api/student/progress` - Mi progreso
+
+### 📊 Coordinador (`/api/coordinator`) - ROLE_COORDINATOR
+- `GET /api/coordinator/teachers` - Profesores de la institución
+- `GET /api/coordinator/students` - Estudiantes de la institución
+- `GET /api/coordinator/statistics` - Estadísticas
+- `GET /api/coordinator/reports/*` - Reportes
+
+### 🌐 Público (`/api/public`) - Sin autenticación
+- `GET /api/public/dashboard` - Dashboard público
+- `GET /api/public/schools/{id}/stats` - Estadísticas por escuela
+- `GET /api/public/health` - Health check
+
+## 🗄️ Modelo de Base de Datos
+
+### Entidades Principales
+- **User**: Usuarios del sistema con roles
+- **School**: Instituciones educativas
+- **Subject**: Materias/asignaturas
+- **Task**: Tareas creadas por profesores
+- **Submission**: Entregas de estudiantes
+
+### Roles Implementados
+- `ADMIN`: Administrador del sistema
+- `COORDINATOR`: Coordinador de institución
+- `TEACHER`: Profesor
+- `STUDENT`: Estudiante
+- `GUEST`: Invitado (solo lectura)
+
+## 🔒 Seguridad
+
+### JWT Authentication
+- Token válido por 24 horas
+- Roles y permisos granulares
+- Endpoints protegidos por rol
+
+### Configuración CORS
+- Configurado para desarrollo (localhost:5173)
+- Personalizable para producción
+
+## 📊 Datos de Prueba
+
+El sistema incluye datos de prueba:
+- **Admin**: admin@altiusacademy.edu.co / password123
+- **Coordinador**: coord.sanjose@altiusacademy.edu.co / password123
+- **Profesor**: prof.matematicas@sanjose.edu.co / password123
+- **Estudiante**: estudiante1@sanjose.edu.co / password123
+
+## 📖 Documentación API
+
+Una vez ejecutada la aplicación:
+- **Swagger UI**: http://localhost:8080/swagger-ui.html
+- **API Docs**: http://localhost:8080/api-docs
+
+## 🧪 Testing
+
+```bash
+# Ejecutar todos los tests
+mvn test
+
+# Tests con coverage
+mvn test jacoco:report
+
+# Ver reporte de coverage
+open target/site/jacoco/index.html
+```
+
+## 🚀 Deployment
+
+### Docker
+```dockerfile
+FROM openjdk:17-jdk-slim
+COPY target/altius-academy-backend-1.0.0.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app.jar"]
+```
+
+### Build y Deploy
+```bash
+# Build
+mvn clean package -Pprod
+
+# Run JAR
+java -jar target/altius-academy-backend-1.0.0.jar --spring.profiles.active=prod
+```
+
+## 🔧 Configuración Frontend
+
+El backend está configurado para conectarse con el frontend React:
+- **CORS**: Habilitado para localhost:5173
+- **Base URL**: http://localhost:8080/api
+- **Autenticación**: Bearer Token en header Authorization
+
+### Ejemplo de conexión desde React:
+```javascript
+// En tu servicio API
+const API_BASE_URL = 'http://localhost:8080/api';
+
+// Login
+const login = async (email, password) => {
+  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  return response.json();
+};
+
+// Requests autenticados
+const getMyTasks = async (token) => {
+  const response = await fetch(`${API_BASE_URL}/teacher/tasks`, {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  return response.json();
+};
+```
+
+## ✅ Estado del Proyecto
+
+### ✅ Completado
+- [x] Arquitectura base con Spring Boot
+- [x] Autenticación JWT
+- [x] Modelo de datos completo
+- [x] Controladores por rol
+- [x] Servicios de negocio
+- [x] Repositorios JPA
+- [x] Configuración de seguridad
+- [x] Manejo de excepciones
+- [x] Documentación Swagger
+- [x] Datos de prueba
+- [x] Configuración por perfiles
+- [x] Tests básicos
+
+### 🔄 Próximas Mejoras
+- [ ] Implementar MongoDB para actividades interactivas
+- [ ] Sistema de archivos/uploads
+- [ ] Notificaciones por email
+- [ ] Reportes avanzados
+- [ ] Cache con Redis
+- [ ] Métricas y monitoring
+
+---
+
+**¡El backend está completamente funcional y listo para conectarse con el frontend React!** 🚀
+
+Para cualquier duda o mejora, contacta al equipo de desarrollo.

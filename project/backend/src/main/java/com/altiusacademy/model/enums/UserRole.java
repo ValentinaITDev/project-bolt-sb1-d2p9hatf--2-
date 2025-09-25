@@ -2,11 +2,10 @@ package com.altiusacademy.model.enums;
 
 public enum UserRole {
     ADMIN("admin"),
-    SECRETARY("secretary"),
     COORDINATOR("coordinator"),
     TEACHER("teacher"),
     STUDENT("student"),
-    PARENT("parent");
+    GUEST("guest");
 
     private final String value;
 

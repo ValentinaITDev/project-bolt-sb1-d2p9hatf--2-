@@ -16,12 +16,13 @@ Altius Academy es una plataforma educativa completa diseñada específicamente p
 - **React Hook Form** para formularios
 - **Chart.js** para gráficos
 
-### Backend (Estructura sugerida)
-- **Java Spring Boot 3.x**
+### Backend
+- **Java Spring Boot 3.2.1**
 - **Spring Security** con JWT
 - **MySQL** para datos relacionales
 - **MongoDB** para actividades interactivas
 - **Swagger** para documentación de API
+- **Maven** como gestor de dependencias
 
 ## 👥 Roles y Funcionalidades
 
@@ -63,43 +64,35 @@ Altius Academy es una plataforma educativa completa diseñada específicamente p
 - Configuración del sistema
 - Monitoreo y mantenimiento
 
-## 🏗️ Arquitectura del Proyecto
+## 🏗️ Estructura del Proyecto
 
-### Frontend Structure
 ```
-src/
-├── components/           # Componentes reutilizables
-│   ├── ui/              # Componentes base (Button, Card, etc.)
-│   ├── Layout.tsx       # Layout principal
-│   ├── ProtectedRoute.tsx
-│   └── LoadingSpinner.tsx
-├── pages/               # Páginas principales
-│   ├── dashboards/      # Dashboards por rol
-│   ├── Home.tsx
-│   ├── Login.tsx
-│   └── Dashboard.tsx
-├── stores/              # Estado global (Zustand)
-│   └── authStore.ts
-├── services/            # Servicios y API
-│   └── api.ts
-├── hooks/               # Custom hooks
-│   └── useFormValidation.ts
-├── types/               # Definiciones de tipos
-│   └── index.ts
-└── lib/                 # Utilidades
-    └── utils.ts
-```
-
-### Backend Structure (Sugerida)
-```
-backend/
-src/main/java/com/altiusacademy/
-├── controller/          # Controladores REST
-├── service/            # Lógica de negocio
-├── repository/         # Acceso a datos
-├── model/              # Entidades y DTOs
-├── security/           # Configuración de seguridad
-└── config/             # Configuraciones
+altius-academy/
+├── frontend/                    # Aplicación React
+│   ├── src/
+│   │   ├── components/         # Componentes reutilizables
+│   │   ├── pages/             # Páginas principales
+│   │   ├── stores/            # Estado global (Zustand)
+│   │   ├── services/          # Servicios y API
+│   │   ├── hooks/             # Custom hooks
+│   │   ├── types/             # Definiciones de tipos
+│   │   └── lib/               # Utilidades
+│   ├── public/                # Archivos estáticos
+│   ├── package.json
+│   └── vite.config.ts
+├── backend/                    # API Spring Boot
+│   ├── src/main/java/com/altiusacademy/
+│   │   ├── controller/        # Controladores REST
+│   │   ├── service/           # Lógica de negocio
+│   │   ├── repository/        # Acceso a datos
+│   │   ├── model/             # Entidades y DTOs
+│   │   ├── security/          # Configuración de seguridad
+│   │   └── config/            # Configuraciones
+│   ├── src/main/resources/
+│   │   ├── application.properties
+│   │   └── data.sql
+│   └── pom.xml
+└── README.md
 ```
 
 ## 🛠️ Instalación y Configuración
@@ -108,14 +101,11 @@ src/main/java/com/altiusacademy/
 - Node.js 18+
 - Java 17+
 - MySQL 8.0+
-- MongoDB 5.0+
+- MongoDB 5.0+ (opcional para actividades avanzadas)
+- Maven 3.8+
 
 ### Frontend Setup
 ```bash
-# Clonar el repositorio
-git clone <repository-url>
-cd altius-academy-frontend
-
 # Instalar dependencias
 npm install
 
@@ -126,20 +116,20 @@ npm run dev
 npm run build
 ```
 
-### Backend Setup (Estructura sugerida)
+### Backend Setup
 ```bash
 # Navegar al directorio backend
-cd altius-academy-backend
+cd backend
 
-# Configurar application.properties
+# Configurar base de datos en application.properties
 spring.datasource.url=jdbc:mysql://localhost:3306/altius_academy
 spring.datasource.username=your_username
 spring.datasource.password=your_password
 
-spring.data.mongodb.uri=mongodb://localhost:27017/altius_academy_activities
-
 # Ejecutar aplicación
 ./mvnw spring-boot:run
+# o en Windows
+mvnw.cmd spring-boot:run
 ```
 
 ## 🔧 Variables de Entorno
@@ -154,48 +144,37 @@ VITE_APP_NAME=Altius Academy
 ```properties
 # Database MySQL
 spring.datasource.url=jdbc:mysql://localhost:3306/altius_academy
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-
-# MongoDB
-spring.data.mongodb.uri=mongodb://localhost:27017/altius_academy_activities
+spring.datasource.username=${DB_USERNAME:root}
+spring.datasource.password=${DB_PASSWORD:password}
 
 # JWT
-jwt.secret=${JWT_SECRET}
+jwt.secret=${JWT_SECRET:altiusAcademySecretKey2025VerySecureKey}
 jwt.expiration=86400000
 
 # CORS
 cors.allowed-origins=http://localhost:5173
 ```
 
-## 📡 API Endpoints (Estructura sugerida)
+## 📡 API Endpoints
 
 ### Autenticación
 - `POST /api/auth/login` - Iniciar sesión
 - `POST /api/auth/register` - Registro de usuario
-- `POST /api/auth/refresh` - Renovar token
 
 ### Usuarios
 - `GET /api/users/profile` - Perfil del usuario
 - `PUT /api/users/profile` - Actualizar perfil
-- `GET /api/users/role/{role}` - Usuarios por rol
+- `GET /api/admin/users` - Listar usuarios (Admin)
 
 ### Materias
-- `GET /api/materias` - Listar materias
-- `POST /api/materias` - Crear materia
-- `PUT /api/materias/{id}` - Actualizar materia
-- `DELETE /api/materias/{id}` - Eliminar materia
+- `GET /api/subjects` - Listar materias
+- `POST /api/subjects` - Crear materia
+- `PUT /api/subjects/{id}` - Actualizar materia
 
 ### Tareas
-- `GET /api/tareas` - Listar tareas
-- `POST /api/tareas` - Crear tarea
-- `POST /api/tareas/{id}/submit` - Entregar tarea
-- `PUT /api/tareas/submissions/{id}/grade` - Calificar
-
-### Notas
-- `GET /api/notas/student/{id}` - Notas por estudiante
-- `GET /api/notas/subject/{id}` - Notas por materia
-- `GET /api/notas/student/{id}/comparative` - Comparativa
+- `GET /api/tasks` - Listar tareas
+- `POST /api/tasks` - Crear tarea
+- `POST /api/tasks/{id}/submit` - Entregar tarea
 
 ## 🎨 Funcionalidades Destacadas
 
@@ -263,6 +242,11 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app.jar"]
 ```
 
+## 📚 Documentación
+
+- **API Documentation**: http://localhost:8080/swagger-ui.html
+- **Frontend Storybook**: http://localhost:6006 (si está configurado)
+
 ## 🤝 Contribución
 
 1. Fork el proyecto
@@ -286,7 +270,6 @@ Este proyecto está bajo la Licencia MIT. Ver `LICENSE` para más detalles.
 
 Para soporte técnico o consultas:
 - Email: soporte@altiusacademy.edu.co
-- Documentación: [docs.altiusacademy.edu.co]
 - Issues: GitHub Issues
 
 ---

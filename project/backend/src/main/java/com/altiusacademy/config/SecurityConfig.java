@@ -2,11 +2,13 @@ package com.altiusacademy.config;
 
 import com.altiusacademy.security.JwtAuthenticationEntryPoint;
 import com.altiusacademy.security.JwtAuthenticationFilter;
+import com.altiusacademy.service.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -23,10 +25,15 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     @Autowired
-    private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+    private CustomUserDetailsService customUserDetailsService;
 
     @Autowired
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    private JwtAuthenticationEntryPoint unauthorizedHandler;
+
+    @Bean
+    public JwtAuthenticationFilter jwtAuthenticationFilter() {
+        return new JwtAuthenticationFilter();
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -34,55 +41,53 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
+    public DaoAuthenticationProvider authenticationProvider() {
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
+        authProvider.setUserDetailsService(customUserDetailsService);
+        authProvider.setPasswordEncoder(passwordEncoder());
+        return authProvider;
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
+        return authConfig.getAuthenticationManager();
     }
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.cors().and().csrf().disable()
-            .exceptionHandling()
-                .authenticationEntryPoint(jwtAuthenticationEntryPoint)
-            .and()
-            .sessionManagement()
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            .and()
+        http
+            .cors(cors -> cors.disable())
+            .csrf(csrf -> csrf.disable())
+            .exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorizedHandler))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authz -> authz
                 // Public endpoints
-                .requestMatchers("/auth/**").permitAll()
-                .requestMatchers("/public/**").permitAll()
+                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/public/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                .requestMatchers("/actuator/health").permitAll()
                 
-                // Admin only endpoints
-                .requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/users/**").hasRole("ADMIN")
+                // Admin endpoints
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 
-                // Coordinator and Admin endpoints
-                .requestMatchers("/coordinator/**").hasAnyRole("COORDINATOR", "ADMIN")
-                .requestMatchers("/reports/**").hasAnyRole("COORDINATOR", "SECRETARY", "ADMIN")
-                
-                // Teacher, Coordinator and Admin endpoints
-                .requestMatchers("/teacher/**").hasAnyRole("TEACHER", "COORDINATOR", "ADMIN")
-                .requestMatchers(HttpMethod.POST, "/assignments/**").hasAnyRole("TEACHER", "COORDINATOR", "ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/assignments/**").hasAnyRole("TEACHER", "COORDINATOR", "ADMIN")
+                // Teacher endpoints
+                .requestMatchers(HttpMethod.POST, "/api/teacher/tasks").hasRole("TEACHER")
+                .requestMatchers(HttpMethod.PUT, "/api/teacher/tasks/**").hasRole("TEACHER")
+                .requestMatchers(HttpMethod.DELETE, "/api/teacher/tasks/**").hasRole("TEACHER")
+                .requestMatchers("/api/teacher/**").hasAnyRole("TEACHER", "COORDINATOR", "ADMIN")
                 
                 // Student endpoints
-                .requestMatchers(HttpMethod.POST, "/assignments/*/submit").hasRole("STUDENT")
-                .requestMatchers("/student/**").hasRole("STUDENT")
+                .requestMatchers("/api/student/**").hasAnyRole("STUDENT", "TEACHER", "COORDINATOR", "ADMIN")
                 
-                // Parent endpoints
-                .requestMatchers("/parent/**").hasRole("PARENT")
-                
-                // Secretary endpoints
-                .requestMatchers("/secretary/**").hasRole("SECRETARY")
+                // Coordinator endpoints
+                .requestMatchers("/api/coordinator/**").hasAnyRole("COORDINATOR", "ADMIN")
                 
                 // All other requests need authentication
                 .anyRequest().authenticated()
             );
 
-        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+        http.authenticationProvider(authenticationProvider());
+        http.addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Fondo azul simplificado -->
+  <rect width="16" height="16" rx="3" fill="#1E88FF"/>
+  <!-- Libro simplificado -->
+  <path d="M4 5h3c0.5 0 1 0.2 1 0.7v5.3c-0.5-0.4-1-0.5-1.5-0.5H4V5z" fill="none" stroke="white" stroke-width="0.8"/>
+  <path d="M12 5H9c-0.5 0-1 0.2-1 0.7v5.3c0.5-0.4 1-0.5 1.5-0.5H12V5z" fill="none" stroke="white" stroke-width="0.8"/>
+  <!-- Línea central -->
+  <line x1="8" y1="5" x2="8" y2="11" stroke="white" stroke-width="0.8"/>
+</svg>
